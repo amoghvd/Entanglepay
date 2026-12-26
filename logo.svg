@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="480" height="480">
+<style>
+@keyframes orbitA{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-4px)}}
+@keyframes orbitB{0%,100%{transform:translate(0,0)}50%{transform:translate(-3px,4px)}}
+@keyframes linkPulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes ringSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.orb-a{animation:orbitA 3.6s ease-in-out infinite}
+.orb-b{animation:orbitB 3.6s ease-in-out infinite}
+.link-line{animation:linkPulse 2.4s ease-in-out infinite}
+.ring{transform-origin:center;animation:ringSpin 14s linear infinite}
+</style>
+<rect width="48" height="48" rx="11" fill="#10130f"/>
+<circle class="ring" cx="24" cy="24" r="20" fill="none" stroke="#a87c2a" stroke-width="1.4" stroke-dasharray="4 7"/>
+<line class="link-line" x1="16" y1="30" x2="32" y2="18" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/>
+<g class="orb-a"><circle cx="16" cy="30" r="7" fill="#0c6b4a"/><circle cx="13.5" cy="27.5" r="2.2" fill="#f4efe4" opacity=".85"/></g>
+<g class="orb-b"><circle cx="32" cy="18" r="7" fill="#f4efe4"/><circle cx="29.5" cy="15.5" r="2.2" fill="#a87c2a"/></g>
+</svg>
