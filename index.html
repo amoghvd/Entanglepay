@@ -186,7 +186,7 @@ footer strong{color:var(--ink)}
       <text x="180" y="82" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#a87c2a">one key, two locks</text>
     </svg>
     <div class="rule-num"><b>The rule</b>Clean key <em>and</em> trusted place. Either one fails, nothing moves.</div>
-    <div class="rule-num"><b>The proof</b>QBER above 11% means someone listened. The key is thrown away before a rupee moves.</div>
+    <div class="rule-num"><b>The proof</b>QBER above 11% means someone listened. The key is thrown away before a dollar moves.</div>
   </div>
 </header>
 
@@ -194,13 +194,13 @@ footer strong{color:var(--ink)}
   <section class="col-transfer rise d2" aria-labelledby="transfer-title">
     <div class="kicker">Mock bank account · •••• 2048</div>
     <h2 id="transfer-title">High-value transfer</h2>
-    <div class="balance">₹4,82,650</div>
+    <div class="balance">CA$48,265</div>
     <div class="muted">Available balance</div>
 
     <label for="payee">Payee</label>
     <input id="payee" value="Asha Raman" autocomplete="off">
-    <label for="amount">Amount in rupees</label>
-    <input id="amount" type="number" min="1" step="1" value="150000">
+    <label for="amount">Amount in Canadian dollars (CAD)</label>
+    <input id="amount" type="number" min="1" step="1" value="15000">
     <label for="radius">Trusted-place radius · <span id="radiusLabel">500 m</span></label>
     <input id="radius" type="range" min="100" max="2000" step="100" value="500">
 
@@ -340,9 +340,9 @@ footer strong{color:var(--ink)}
   var core=window.EntangleCore;
   var trusted={lat:12.9716,lon:77.5946};
   var current={lat:12.9716,lon:77.5946};
-  var scenario="trusted", balance=482650, attempt=0;
+  var scenario="trusted", balance=48265, attempt=0;
   var $=function(id){return document.getElementById(id);};
-  function money(n){return "₹"+Number(n).toLocaleString("en-IN");}
+  function money(n){return "CA$"+Number(n).toLocaleString("en-CA");}
   function shortHash(text){
     var h1=0xdeadbeef,h2=0x41c6ce57;
     for(var i=0;i<text.length;i++){var ch=text.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
