@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EntanglePay Presence Shield — GenHacks Prototype</title>
+<meta name="description" content="A two-layer banking authorisation prototype: simulated E91 entanglement-based key generation plus trusted-place presence.">
+<style>
+:root{
+  --ink:#07110d; --panel:#0b1a13; --panel2:#0e2117; --line:#1e3a2a; --line2:#2a5239;
+  --green:#39e88a; --green2:#8fffc0; --amber:#ffc857; --red:#ff6b5e; --text:#eafff2; --muted:#9fc7ae;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:
+  linear-gradient(rgba(57,232,138,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(57,232,138,.045) 1px,transparent 1px),
+  radial-gradient(900px 500px at 85% -10%,rgba(57,232,138,.16),transparent 60%),
+  var(--ink);
+  background-size:34px 34px,34px 34px,auto,auto;color:var(--text);font-family:var(--sans)}
+a{color:var(--green2)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px}
+header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;border:1px solid var(--line);background:rgba(11,26,19,.88);padding:22px;border-radius:20px}
+.eyebrow{font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--green);font-size:12px}
+h1{margin:8px 0 8px;font-size:clamp(34px,5vw,64px);line-height:.95;letter-spacing:-.04em}
+h1 span{color:var(--green)}
+.sub{color:var(--muted);max-width:720px;line-height:1.55;margin:0}
+.badge{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:7px 11px;color:var(--green2);white-space:nowrap}
+.count{text-align:right;font-family:var(--mono);color:var(--muted);font-size:13px;line-height:1.7}
+.count strong{color:var(--amber);font-size:20px}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:18px;margin-top:18px}
+.card{border:1px solid var(--line);background:rgba(11,26,19,.92);border-radius:20px;padding:20px}
+.card h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
+.kicker{font-family:var(--mono);color:var(--green);font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+.muted{color:var(--muted);line-height:1.55}
+.balance{font-family:var(--mono);font-size:34px;margin:16px 0 2px}
+label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 7px}
+input,select{width:100%;background:#06130c;border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:12px 13px;font-size:16px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.scenarios{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.scenarios button,.ghost{background:#08170f;border:1px solid var(--line2);color:var(--muted);border-radius:12px;padding:11px 8px;cursor:pointer;font-weight:700}
+.scenarios button.active{background:var(--green);color:#04120a;border-color:var(--green)}
+.ghost{width:100%;margin-top:10px;color:var(--green2)}
+.authorize{width:100%;margin-top:18px;background:var(--green);color:#04120a;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:900;cursor:pointer}
+.authorize:hover{background:var(--green2)}
+.layers{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{border:1px solid var(--line);border-radius:14px;padding:12px;background:#08170f}
+.stat b{display:block;font-family:var(--mono);font-size:22px;margin-top:4px}
+.stat span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.meter{height:12px;background:#06130c;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--green);transition:width .5s ease}
+.meter.bad i{background:var(--red)}
+.pairs{display:grid;grid-template-columns:repeat(16,1fr);gap:5px;margin:16px 0}
+.pair{aspect-ratio:1;border-radius:50%;border:1px solid var(--line2);background:#122a1c;position:relative}
+.pair.sifted{background:var(--green);box-shadow:0 0 10px rgba(57,232,138,.55)}
+.pair.error{background:var(--red);box-shadow:0 0 10px rgba(255,107,94,.55)}
+.pair.dropped{opacity:.28}
+.radar{height:190px;border:1px solid var(--line);border-radius:16px;margin:16px 0;position:relative;overflow:hidden;background:
+ radial-gradient(circle at center,transparent 0 24%,rgba(57,232,138,.18) 25%,transparent 26% 48%,rgba(57,232,138,.14) 49%,transparent 50% 72%,rgba(57,232,138,.1) 73%,transparent 74%),
+ linear-gradient(rgba(57,232,138,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(57,232,138,.08) 1px,transparent 1px),#06130c;
+ background-size:auto,28px 28px,28px 28px,auto}
+.dot{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--green);left:calc(50% - 8px);top:calc(50% - 8px);box-shadow:0 0 0 8px rgba(57,232,138,.16),0 0 24px rgba(57,232,138,.8);transition:all .5s ease}
+.dot.away{left:84%;top:18%;background:var(--red);box-shadow:0 0 0 8px rgba(255,107,94,.16),0 0 24px rgba(255,107,94,.8)}
+.radar small{position:absolute;left:12px;bottom:10px;font-family:var(--mono);color:var(--muted)}
+.result{margin-top:18px;border-radius:20px;padding:22px;border:1px solid var(--line2);background:var(--panel2)}
+.result.ok{border-color:var(--green)}
+.result.blocked{border-color:var(--red)}
+.result h2{margin:4px 0 8px;font-size:30px;letter-spacing:-.03em}
+.log{font-family:var(--mono);font-size:13px;line-height:1.75;color:var(--muted);white-space:pre-wrap;word-break:break-word}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.how .num{font-family:var(--mono);color:var(--amber);font-size:13px}
+footer{color:var(--muted);line-height:1.6;padding:22px 4px 34px;font-size:14px}
+@media(max-width:900px){.grid,.layers,.how{grid-template-columns:1fr}header{flex-direction:column}.count{text-align:left}.scenarios{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">GenHacks · AI, Cybersecurity &amp; Dev Tools</div>
+    <h1>EntanglePay<br><span>Presence Shield</span></h1>
+    <p class="sub">A stolen password should not be enough to move money from anywhere. This prototype authorises a high-value transfer only when a fresh E91 key is clean <strong>and</strong> the device is inside the customer’s trusted place.</p>
+  </div>
+  <div class="count">
+    <span class="badge" id="backendBadge">E91 · QISKIT BACKEND OR BROWSER SIMULATION</span><br>
+    Submission closes<br><strong id="countdown">27 Dec · 3:30 AM IST</strong>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="card" aria-labelledby="transfer-title">
+    <div class="kicker">Mock bank account</div>
+    <h2 id="transfer-title">High-value transfer</h2>
+    <div class="balance">₹4,82,650</div>
+    <div class="muted">Available balance · Account •••• 2048</div>
+
+    <label for="payee">Payee</label>
+    <input id="payee" value="Asha Raman" autocomplete="off">
+    <label for="amount">Amount in rupees</label>
+    <input id="amount" type="number" min="1" step="1" value="150000">
+    <label for="radius">Trusted-place radius: <span id="radiusLabel">500 m</span></label>
+    <input id="radius" type="range" min="100" max="2000" step="100" value="500">
+
+    <label>Demo scenario</label>
+    <div class="scenarios" role="group" aria-label="Demo scenario">
+      <button type="button" data-scenario="trusted" class="active">Trusted place</button>
+      <button type="button" data-scenario="away">Wrong place</button>
+      <button type="button" data-scenario="eve">Eavesdropper</button>
+    </div>
+    <button type="button" class="ghost" id="useLocation">Use my real location as trusted place</button>
+    <p class="muted" id="locationNote">Demo location is simulated in Bengaluru so judges can test it without sharing GPS.</p>
+    <label style="display:flex;gap:9px;align-items:flex-start;text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:14px;color:var(--muted)"><input type="checkbox" id="useHardware" style="width:auto;margin-top:3px"> Use IBM Quantum hardware if the backend has a token configured (free-tier queue can take minutes; noise may push QBER over 11%)</label>
+    <button type="button" class="authorize" id="authorize">Run both layers &amp; authorise</button>
+  </section>
+
+  <div>
+    <div class="layers">
+      <section class="card" aria-labelledby="layer1-title">
+        <div class="kicker">Layer 1 · Quantum key</div>
+        <h2 id="layer1-title">E91 key exchange</h2>
+        <p class="muted">Real Bell-pair circuits run on the Qiskit backend (Aer simulator, or IBM Quantum hardware if configured) when it is reachable; otherwise the browser simulation runs. Bases are reconciled, matching results are sifted, and a sample is sacrificed to estimate QBER. Above 11%, the key is rejected.</p>
+        <p class="muted">Backend that ran: <strong id="backendLabel" style="color:var(--green2)">not run yet</strong></p>
+        <div class="pairs" id="pairs" aria-hidden="true"></div>
+        <div class="stats">
+          <div class="stat"><span>Pairs</span><b id="pairCount">4096</b></div>
+          <div class="stat"><span>Sifted bits</span><b id="siftedCount">—</b></div>
+          <div class="stat"><span>QBER</span><b id="qber">—</b></div>
+        </div>
+        <div class="meter" id="qberMeter"><i></i></div>
+        <p class="muted">Key fingerprint: <span id="fingerprint" style="font-family:var(--mono)">not generated yet</span></p>
+      </section>
+
+      <section class="card" aria-labelledby="layer2-title">
+        <div class="kicker">Layer 2 · Presence</div>
+        <h2 id="layer2-title">Trusted-place check</h2>
+        <p class="muted">The transfer must start inside the place the customer registered. A correct key from the wrong place is still blocked.</p>
+        <div class="radar"><div class="dot" id="presenceDot"></div><small>TRUSTED PLACE · GEOFENCE</small></div>
+        <div class="stats">
+          <div class="stat"><span>Distance</span><b id="distance">—</b></div>
+          <div class="stat"><span>Radius</span><b id="radiusStat">500 m</b></div>
+          <div class="stat"><span>Presence</span><b id="presence">—</b></div>
+        </div>
+        <p class="muted">Real deployment would combine this with a registered device or passkey. GPS alone does not prove identity.</p>
+      </section>
+    </div>
+
+    <section class="result" id="result" aria-live="polite">
+      <div class="kicker">Authorisation decision</div>
+      <h2 id="resultTitle">Ready to test</h2>
+      <p class="muted" id="resultText">Choose a scenario, then run both layers. Try all three: trusted place, wrong place and eavesdropper.</p>
+      <div class="log" id="auditLog">audit: waiting for first authorisation attempt</div>
+    </section>
+  </div>
+</main>
+
+<section class="how">
+  <article class="card"><div class="num">01 · ENTANGLE</div><h2>Fresh key, every transfer</h2><p class="muted">The simulation models singlet pairs measured by the customer device and bank. Matching bases produce the sifted key after the bank flips its anti-correlated result.</p></article>
+  <article class="card"><div class="num">02 · DETECT</div><h2>Eavesdropping leaves errors</h2><p class="muted">An intercept-and-resend attacker disturbs the correlations. The sacrificed sample exposes a high QBER, so the key is discarded before any money moves.</p></article>
+  <article class="card"><div class="num">03 · BE THERE</div><h2>Presence is the second lock</h2><p class="muted">Even with a clean key, the device must be inside the registered trusted place. This targets session theft and remote account takeover.</p></article>
+</section>
+
+<footer>
+<strong>Honest limit:</strong> even on IBM Quantum hardware, both qubits sit on the same chip, and on the simulator both are simulated. This demonstrates E91-style key generation and geofenced authorisation; it is not entanglement distributed between a customer and a bank, and not production quantum-secure banking. Real deployment would need quantum communication hardware or post-quantum cryptography, registered devices, bank risk controls, audits and regulatory approval.
+</footer>
+</div>
+
+<script id="core">
+(function(global){
+  "use strict";
+  function mulberry32(seed){
+    return function(){
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function simulateE91(options){
+    options = options || {};
+    var pairs = options.pairs || 4096;
+    var eavesdropper = !!options.eavesdropper;
+    var noise = typeof options.noise === "number" ? options.noise : 0.01;
+    var rng = options.rng || Math.random;
+    var records = [], sifted = [];
+    for(var i=0;i<pairs;i++){
+      var aliceBasis = rng() < 0.5 ? 0 : 1;
+      var bankBasis = rng() < 0.5 ? 0 : 1;
+      var aliceBit = rng() < 0.5 ? 0 : 1;
+      var bankRawBit, bankBit, isSifted = aliceBasis === bankBasis, error = false;
+      if(isSifted){
+        // Singlet anti-correlation: bank flips its raw result to share Alice's bit.
+        bankRawBit = 1 - aliceBit;
+        bankBit = 1 - bankRawBit;
+        var errorProbability = eavesdropper ? 0.25 : noise;
+        if(rng() < errorProbability){ bankBit = 1 - bankBit; error = true; }
+        sifted.push({index:i, aliceBit:aliceBit, bankBit:bankBit, error:error});
+      } else {
+        bankRawBit = rng() < 0.5 ? 0 : 1;
+        bankBit = bankRawBit;
+      }
+      records.push({index:i, aliceBasis:aliceBasis, bankBasis:bankBasis, aliceBit:aliceBit,
+        bankRawBit:bankRawBit, bankBit:bankBit, sifted:isSifted, error:error});
+    }
+    var sampleSize = Math.min(512, Math.floor(sifted.length / 3));
+    var sample = sifted.slice(0, sampleSize);
+    var errors = sample.filter(function(x){return x.error;}).length;
+    var qber = sampleSize ? errors / sampleSize : 1;
+    var keyBits = sifted.slice(sampleSize).map(function(x){return x.aliceBit;}).join("");
+    var bankKeyBits = sifted.slice(sampleSize).map(function(x){return x.bankBit;}).join("");
+    return {pairs:pairs, records:records, siftedCount:sifted.length, sampleSize:sampleSize,
+      sampleErrors:errors, qber:qber, threshold:0.11, keyAccepted:qber <= 0.11 && keyBits.length >= 128,
+      keyBits:keyBits, bankKeyBits:bankKeyBits};
+  }
+  function haversineMeters(a,b){
+    var R=6371000, toRad=function(d){return d*Math.PI/180;};
+    var dLat=toRad(b.lat-a.lat), dLon=toRad(b.lon-a.lon);
+    var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2*R*Math.asin(Math.sqrt(x));
+  }
+  function decide(input){
+    var reasons=[];
+    if(!input.keyAccepted) reasons.push("quantum key rejected: QBER above 11%");
+    if(input.distanceMeters > input.radiusMeters) reasons.push("device outside trusted place");
+    if(!(input.amount > 0)) reasons.push("amount must be positive");
+    if(input.amount > input.balance) reasons.push("insufficient balance");
+    return {authorised:reasons.length===0, reasons:reasons};
+  }
+  global.EntangleCore={mulberry32:mulberry32,simulateE91:simulateE91,haversineMeters:haversineMeters,decide:decide};
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+<script>
+(function(){
+  "use strict";
+  var core=window.EntangleCore;
+  var trusted={lat:12.9716,lon:77.5946};
+  var current={lat:12.9716,lon:77.5946};
+  var scenario="trusted", balance=482650, attempt=0;
+  var $=function(id){return document.getElementById(id);};
+  function money(n){return "₹"+Number(n).toLocaleString("en-IN");}
+  function shortHash(text){
+    var h1=0xdeadbeef,h2=0x41c6ce57;
+    for(var i=0;i<text.length;i++){var ch=text.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");
+  }
+  async function sha256(text){
+    if(window.crypto && crypto.subtle){
+      var bytes=new TextEncoder().encode(text);
+      var digest=await crypto.subtle.digest("SHA-256",bytes);
+      return Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+    }
+    return shortHash(text)+shortHash(text.split("").reverse().join(""));
+  }
+  function setScenario(name){
+    scenario=name;
+    document.querySelectorAll("[data-scenario]").forEach(function(btn){btn.classList.toggle("active",btn.dataset.scenario===name);});
+    current = name==="away" ? {lat:trusted.lat+0.045,lon:trusted.lon+0.035} : {lat:trusted.lat,lon:trusted.lon};
+    $("presenceDot").classList.toggle("away",name==="away");
+    updatePresence();
+  }
+  function updatePresence(){
+    var radius=Number($("radius").value);
+    var distance=core.haversineMeters(trusted,current);
+    $("radiusLabel").textContent=radius+" m";
+    $("radiusStat").textContent=radius+" m";
+    $("distance").textContent=distance<1000?Math.round(distance)+" m":(distance/1000).toFixed(1)+" km";
+    $("presence").textContent=distance<=radius?"INSIDE":"OUTSIDE";
+    $("presence").style.color=distance<=radius?"var(--green)":"var(--red)";
+    return {radius:radius,distance:distance};
+  }
+  function drawPairs(records){
+    var box=$("pairs"); box.innerHTML="";
+    records.slice(0,64).forEach(function(r){
+      var d=document.createElement("div");
+      d.className="pair "+(r.error?"error":r.sifted?"sifted":"dropped");
+      d.title="Pair "+(r.index+1)+(r.sifted?" · sifted":" · basis mismatch")+(r.error?" · error":"");
+      box.appendChild(d);
+    });
+  }
+  async function runE91(){
+    var hardware=$("useHardware").checked;
+    try{
+      var ctrl=new AbortController();
+      var timer=setTimeout(function(){ctrl.abort();},hardware?240000:15000);
+      var resp=await fetch("http://localhost:8000/api/e91",{method:"POST",
+        headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+        body:JSON.stringify({pairs:2048,eavesdropper:scenario==="eve",prefer_hardware:hardware})});
+      clearTimeout(timer);
+      if(!resp.ok) throw new Error("backend "+resp.status);
+      var d=await resp.json();
+      return {pairs:d.pairs,records:d.records,siftedCount:d.siftedCount,sampleSize:d.sampleSize,
+        sampleErrors:d.sampleErrors,qber:d.qber,keyAccepted:d.keyAccepted,keyBits:"",
+        fingerprint:d.keyFingerprint,backend:d.backend+" ("+d.backendName+")"+(d.note?" · "+d.note:"")};
+    }catch(e){
+      var sim=core.simulateE91({pairs:4096,eavesdropper:scenario==="eve"});
+      sim.backend="Browser simulation (Qiskit backend not reachable on localhost:8000)";
+      sim.fingerprint="";
+      return sim;
+    }
+  }
+  async function authorise(){
+    attempt++;
+    var btn=$("authorize"); btn.disabled=true; btn.textContent="Running E91 exchange…";
+    var amount=Number($("amount").value), payee=$("payee").value.trim()||"Payee";
+    var presence=updatePresence();
+    var sim=await runE91();
+    $("backendLabel").textContent=sim.backend;
+    $("backendBadge").textContent="E91 · "+sim.backend.split(" (")[0].toUpperCase()+" · MOCK BANK";
+    $("pairCount").textContent=sim.pairs;
+    drawPairs(sim.records);
+    $("siftedCount").textContent=sim.siftedCount;
+    $("qber").textContent=(sim.qber*100).toFixed(1)+"%";
+    $("qber").style.color=sim.keyAccepted?"var(--green)":"var(--red)";
+    var meter=$("qberMeter"); meter.classList.toggle("bad",!sim.keyAccepted);
+    meter.querySelector("i").style.width=Math.min(100,sim.qber*100*3)+"%";
+    var fingerprint=sim.fingerprint||await sha256(sim.keyBits);
+    $("fingerprint").textContent=fingerprint.slice(0,16)+"…";
+    var decision=core.decide({keyAccepted:sim.keyAccepted,distanceMeters:presence.distance,
+      radiusMeters:presence.radius,amount:amount,balance:balance});
+    var payload=[payee,amount,new Date().toISOString(),fingerprint].join("|");
+    var signature=await sha256((sim.keyBits||fingerprint)+"|"+payload);
+    var result=$("result");
+    result.className="result "+(decision.authorised?"ok":"blocked");
+    if(decision.authorised){
+      balance-=amount;
+      document.querySelector(".balance").textContent=money(balance);
+      $("resultTitle").textContent="Authorised: "+money(amount)+" to "+payee;
+      $("resultText").textContent="Both layers passed. The fresh E91 key was clean and the device was inside the trusted place.";
+    } else {
+      $("resultTitle").textContent="Blocked before money moved";
+      $("resultText").textContent="Reason: "+decision.reasons.join("; ")+".";
+    }
+    $("auditLog").textContent=[
+      "attempt #"+attempt+" · scenario="+scenario,
+      "backend: "+sim.backend,
+      "layer1: pairs="+sim.pairs+" sifted="+sim.siftedCount+" sample="+sim.sampleSize+" errors="+sim.sampleErrors+" qber="+(sim.qber*100).toFixed(1)+"% key="+(sim.keyAccepted?"accepted":"rejected"),
+      "layer2: distance="+Math.round(presence.distance)+"m radius="+presence.radius+"m presence="+(presence.distance<=presence.radius?"inside":"outside"),
+      "signature: "+signature.slice(0,24)+"…",
+      "decision: "+(decision.authorised?"AUTHORISED":"BLOCKED")
+    ].join("\n");
+    btn.disabled=false; btn.textContent="Run both layers & authorise";
+  }
+  document.querySelectorAll("[data-scenario]").forEach(function(btn){
+    btn.addEventListener("click",function(){setScenario(btn.dataset.scenario);});
+  });
+  $("radius").addEventListener("input",updatePresence);
+  $("authorize").addEventListener("click",authorise);
+  $("useLocation").addEventListener("click",function(){
+    if(!navigator.geolocation){$("locationNote").textContent="Geolocation is not available in this browser. Demo location is still active.";return;}
+    $("locationNote").textContent="Requesting your location…";
+    navigator.geolocation.getCurrentPosition(function(pos){
+      trusted={lat:pos.coords.latitude,lon:pos.coords.longitude};
+      current={lat:trusted.lat,lon:trusted.lon};
+      setScenario("trusted");
+      $("locationNote").textContent="Trusted place set from your real location for this session only. Nothing is uploaded.";
+    },function(){
+      $("locationNote").textContent="Location permission was not granted. Demo location is still active.";
+    },{enableHighAccuracy:true,timeout:10000});
+  });
+  function tick(){
+    var deadline=new Date("2026-12-27T03:30:00+05:30");
+    var ms=deadline-new Date();
+    if(ms<=0){$("countdown").textContent="deadline reached";return;}
+    var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);
+    $("countdown").textContent=h+"h "+String(m).padStart(2,"0")+"m "+String(s).padStart(2,"0")+"s left";
+  }
+  drawPairs(core.simulateE91({pairs:64,rng:core.mulberry32(42)}).records);
+  updatePresence(); tick(); setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
