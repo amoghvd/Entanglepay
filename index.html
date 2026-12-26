@@ -166,7 +166,6 @@ footer strong{color:var(--ink)}
 <div class="mast rise">
   <div class="brand">Entangle<em>Pay</em> · Private Banking, Reimagined</div>
   <span class="badge" id="backendBadge">E91 · QISKIT BACKEND OR BROWSER SIMULATION</span>
-  <div class="count">GenHacks closes<br><strong id="countdown">27 Dec · 3:30 AM IST</strong></div>
 </div>
 
 <header class="hero">
@@ -465,15 +464,8 @@ footer strong{color:var(--ink)}
       $("locationNote").textContent="Location permission was not granted. Demo location is still active.";
     },{enableHighAccuracy:true,timeout:10000});
   });
-  function tick(){
-    var deadline=new Date("2026-12-27T03:30:00+05:30");
-    var ms=deadline-new Date();
-    if(ms<=0){$("countdown").textContent="deadline reached";return;}
-    var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);
-    $("countdown").textContent=h+"h "+String(m).padStart(2,"0")+"m "+String(s).padStart(2,"0")+"s left";
-  }
   drawPairs(core.simulateE91({pairs:64,rng:core.mulberry32(42)}).records);
-  updatePresence(); tick(); setInterval(tick,1000);
+  updatePresence();
 })();
 </script>
 </body>
