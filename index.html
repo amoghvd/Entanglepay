@@ -4,124 +4,227 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EntanglePay Presence Shield — GenHacks Prototype</title>
-<meta name="description" content="A two-layer banking authorisation prototype: simulated E91 entanglement-based key generation plus trusted-place presence.">
+<meta name="description" content="A two-layer banking authorisation prototype: E91 entanglement-based key generation on Qiskit plus trusted-place presence.">
 <style>
 :root{
-  --ink:#07110d; --panel:#0b1a13; --panel2:#0e2117; --line:#1e3a2a; --line2:#2a5239;
-  --green:#39e88a; --green2:#8fffc0; --amber:#ffc857; --red:#ff6b5e; --text:#eafff2; --muted:#9fc7ae;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --sans:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --paper:#f4efe4; --paper2:#ede5d3; --ink:#141712; --ink2:#3d4238;
+  --emerald:#0c4a34; --green:#0c6b4a; --brass:#a87c2a; --brass2:#c49a45;
+  --red:#9e2b1e; --hair:#c9bfa4; --hair2:#141712;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-body{margin:0;background:
-  linear-gradient(rgba(57,232,138,.045) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(57,232,138,.045) 1px,transparent 1px),
-  radial-gradient(900px 500px at 85% -10%,rgba(57,232,138,.16),transparent 60%),
-  var(--ink);
-  background-size:34px 34px,34px 34px,auto,auto;color:var(--text);font-family:var(--sans)}
-a{color:var(--green2)}
-.wrap{max-width:1240px;margin:0 auto;padding:22px}
-header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;border:1px solid var(--line);background:rgba(11,26,19,.88);padding:22px;border-radius:20px}
-.eyebrow{font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--green);font-size:12px}
-h1{margin:8px 0 8px;font-size:clamp(34px,5vw,64px);line-height:.95;letter-spacing:-.04em}
-h1 span{color:var(--green)}
-.sub{color:var(--muted);max-width:720px;line-height:1.55;margin:0}
-.badge{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:7px 11px;color:var(--green2);white-space:nowrap}
-.count{text-align:right;font-family:var(--mono);color:var(--muted);font-size:13px;line-height:1.7}
-.count strong{color:var(--amber);font-size:20px}
-.grid{display:grid;grid-template-columns:380px 1fr;gap:18px;margin-top:18px}
-.card{border:1px solid var(--line);background:rgba(11,26,19,.92);border-radius:20px;padding:20px}
-.card h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
-.kicker{font-family:var(--mono);color:var(--green);font-size:11px;letter-spacing:.15em;text-transform:uppercase}
-.muted{color:var(--muted);line-height:1.55}
-.balance{font-family:var(--mono);font-size:34px;margin:16px 0 2px}
-label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 7px}
-input,select{width:100%;background:#06130c;border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:12px 13px;font-size:16px}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.scenarios{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
-.scenarios button,.ghost{background:#08170f;border:1px solid var(--line2);color:var(--muted);border-radius:12px;padding:11px 8px;cursor:pointer;font-weight:700}
-.scenarios button.active{background:var(--green);color:#04120a;border-color:var(--green)}
-.ghost{width:100%;margin-top:10px;color:var(--green2)}
-.authorize{width:100%;margin-top:18px;background:var(--green);color:#04120a;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:900;cursor:pointer}
-.authorize:hover{background:var(--green2)}
-.layers{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
-.stat{border:1px solid var(--line);border-radius:14px;padding:12px;background:#08170f}
-.stat b{display:block;font-family:var(--mono);font-size:22px;margin-top:4px}
-.stat span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.meter{height:12px;background:#06130c;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--green);transition:width .5s ease}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  background-image:radial-gradient(rgba(20,23,18,.05) 1px,transparent 1px);background-size:22px 22px}
+::selection{background:var(--emerald);color:var(--paper)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(18px,4vw,56px) 40px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}
+
+/* masthead */
+.mast{display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:16px 0 12px;border-bottom:3px double var(--ink2);
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.mast .brand{font-weight:700}
+.mast .brand em{font-style:normal;color:var(--emerald)}
+.badge{border:1px solid var(--ink);padding:6px 10px;border-radius:999px;letter-spacing:.12em;white-space:nowrap;background:var(--paper)}
+.count{text-align:right;line-height:1.6;color:var(--ink2)}
+.count strong{color:var(--red);font-size:15px;letter-spacing:.06em}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(24px,4vw,64px);
+  padding:clamp(28px,5vw,64px) 0 30px;border-bottom:1px solid var(--hair2)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--brass)}
+.eyebrow::before{content:"— "}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(52px,8.2vw,118px);
+  line-height:.92;letter-spacing:-.015em;margin:14px 0 20px}
+h1 .it{font-style:italic;color:var(--emerald)}
+h1 .amp{font-style:italic;color:var(--brass);font-size:.62em;vertical-align:.18em}
+.sub{font-family:var(--serif);font-size:clamp(17px,1.6vw,21px);line-height:1.55;color:var(--ink2);max-width:34em;margin:0}
+.sub strong{color:var(--ink)}
+.hero-side{border-left:1px solid var(--hair);padding-left:clamp(18px,2.5vw,36px);
+  display:flex;flex-direction:column;justify-content:flex-end;gap:18px}
+.rule-num{font-family:var(--serif);font-size:15px;line-height:1.6;color:var(--ink2)}
+.rule-num b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--brass);margin-bottom:4px}
+svg.pairviz{width:100%;height:auto;display:block}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.9}}
+.pairviz .orb{animation:drift 5s ease-in-out infinite}
+.pairviz .orb2{animation:drift 5s ease-in-out -2.5s infinite}
+.pairviz .link{animation:pulse 3.2s ease-in-out infinite}
+
+/* layout */
+.grid{display:grid;grid-template-columns:400px 1fr;gap:0;margin-top:0}
+.col-transfer{border-right:1px solid var(--hair2);padding:30px clamp(20px,3vw,40px) 34px 0}
+.col-main{padding:30px 0 34px clamp(20px,3vw,40px)}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass)}
+h2{font-family:var(--serif);font-weight:500;font-size:clamp(26px,2.6vw,36px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.01em}
+.muted{color:var(--ink2);line-height:1.6;font-size:15px}
+.balance{font-family:var(--serif);font-size:clamp(42px,4vw,58px);line-height:1;margin:22px 0 4px;font-variant-numeric:tabular-nums}
+.balance::first-letter{color:var(--emerald)}
+label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);margin:22px 0 8px}
+input[type=text],input:not([type]),input[type=number]{width:100%;background:transparent;border:0;border-bottom:1.5px solid var(--ink);
+  border-radius:0;padding:8px 2px;font-family:var(--serif);font-size:21px;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--emerald);height:28px;background:transparent}
+input:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.scenarios{display:grid;grid-template-columns:1fr 1fr 1fr;border:1.5px solid var(--ink);margin-top:6px}
+.scenarios button{background:transparent;border:0;border-right:1px solid var(--hair);padding:13px 4px;cursor:pointer;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);transition:all .25s}
+.scenarios button:last-child{border-right:0}
+.scenarios button:hover{background:var(--paper2);color:var(--ink)}
+.scenarios button.active{background:var(--emerald);color:var(--paper)}
+.ghost{width:100%;margin-top:14px;background:transparent;border:1px solid var(--hair);color:var(--ink2);
+  padding:12px;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;transition:all .25s}
+.ghost:hover{border-color:var(--ink);color:var(--ink)}
+.hw{display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;
+  font-family:var(--sans);font-size:13.5px;line-height:1.5;color:var(--ink2);cursor:pointer}
+.hw input{width:auto;margin-top:3px;accent-color:var(--emerald)}
+.authorize{width:100%;margin-top:24px;background:var(--ink);color:var(--paper);border:0;padding:19px;
+  font-family:var(--mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;
+  transition:background .25s,transform .15s;position:relative}
+.authorize:hover:not(:disabled){background:var(--emerald)}
+.authorize:active:not(:disabled){transform:translateY(1px)}
+.authorize:disabled{opacity:.55;cursor:wait}
+.authorize::after{content:" →";color:var(--brass2)}
+
+/* layers */
+.layers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,3.5vw,52px)}
+.layer{border-top:2px solid var(--ink);padding-top:18px}
+.layer .no{font-family:var(--serif);font-style:italic;font-size:44px;line-height:1;color:var(--brass);float:right}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin:18px 0}
+.stat{padding:14px 10px 12px;border-right:1px solid var(--hair)}
+.stat:last-child{border-right:0}
+.stat span{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+.stat b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(24px,2.4vw,34px);margin-top:5px;font-variant-numeric:tabular-nums}
+.meter{height:3px;background:var(--paper2);position:relative;margin:6px 0 4px}
+.meter i{display:block;height:100%;width:0;background:var(--emerald);transition:width .7s cubic-bezier(.2,.7,.2,1)}
+.meter::after{content:"11% limit";position:absolute;right:0;top:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--brass);text-transform:uppercase}
 .meter.bad i{background:var(--red)}
-.pairs{display:grid;grid-template-columns:repeat(16,1fr);gap:5px;margin:16px 0}
-.pair{aspect-ratio:1;border-radius:50%;border:1px solid var(--line2);background:#122a1c;position:relative}
-.pair.sifted{background:var(--green);box-shadow:0 0 10px rgba(57,232,138,.55)}
-.pair.error{background:var(--red);box-shadow:0 0 10px rgba(255,107,94,.55)}
-.pair.dropped{opacity:.28}
-.radar{height:190px;border:1px solid var(--line);border-radius:16px;margin:16px 0;position:relative;overflow:hidden;background:
- radial-gradient(circle at center,transparent 0 24%,rgba(57,232,138,.18) 25%,transparent 26% 48%,rgba(57,232,138,.14) 49%,transparent 50% 72%,rgba(57,232,138,.1) 73%,transparent 74%),
- linear-gradient(rgba(57,232,138,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(57,232,138,.08) 1px,transparent 1px),#06130c;
- background-size:auto,28px 28px,28px 28px,auto}
-.dot{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--green);left:calc(50% - 8px);top:calc(50% - 8px);box-shadow:0 0 0 8px rgba(57,232,138,.16),0 0 24px rgba(57,232,138,.8);transition:all .5s ease}
-.dot.away{left:84%;top:18%;background:var(--red);box-shadow:0 0 0 8px rgba(255,107,94,.16),0 0 24px rgba(255,107,94,.8)}
-.radar small{position:absolute;left:12px;bottom:10px;font-family:var(--mono);color:var(--muted)}
-.result{margin-top:18px;border-radius:20px;padding:22px;border:1px solid var(--line2);background:var(--panel2)}
-.result.ok{border-color:var(--green)}
-.result.blocked{border-color:var(--red)}
-.result h2{margin:4px 0 8px;font-size:30px;letter-spacing:-.03em}
-.log{font-family:var(--mono);font-size:13px;line-height:1.75;color:var(--muted);white-space:pre-wrap;word-break:break-word}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
-.how .num{font-family:var(--mono);color:var(--amber);font-size:13px}
-footer{color:var(--muted);line-height:1.6;padding:22px 4px 34px;font-size:14px}
-@media(max-width:900px){.grid,.layers,.how{grid-template-columns:1fr}header{flex-direction:column}.count{text-align:left}.scenarios{grid-template-columns:1fr}}
+.pairs{display:grid;grid-template-columns:repeat(16,1fr);gap:6px;margin:20px 0 6px}
+.pair{aspect-ratio:1;border-radius:50%;border:1px solid var(--hair);background:transparent;transition:all .4s}
+.pair.sifted{background:var(--emerald);border-color:var(--emerald)}
+.pair.error{background:var(--red);border-color:var(--red);transform:scale(1.25)}
+.pair.dropped{opacity:.3}
+.fp{font-family:var(--mono);font-size:13px;color:var(--emerald);word-break:break-all}
+.radar{height:196px;border:1px solid var(--hair);margin:18px 0;position:relative;overflow:hidden;
+  background:
+   radial-gradient(circle at 50% 50%,transparent 0 31%,rgba(12,74,52,.35) 31.5%,transparent 32% 62%,rgba(12,74,52,.22) 62.5%,transparent 63% 92%,rgba(12,74,52,.14) 92.5%,transparent 93%),
+   linear-gradient(rgba(20,23,18,.06) 1px,transparent 1px),
+   linear-gradient(90deg,rgba(20,23,18,.06) 1px,transparent 1px);
+  background-size:auto,26px 26px,26px 26px}
+.radar::before,.radar::after{content:"";position:absolute;background:rgba(20,23,18,.18)}
+.radar::before{left:50%;top:0;bottom:0;width:1px}
+.radar::after{top:50%;left:0;right:0;height:1px}
+.dot{position:absolute;width:15px;height:15px;border-radius:50%;background:var(--emerald);
+  left:calc(50% - 7.5px);top:calc(50% - 7.5px);z-index:2;
+  box-shadow:0 0 0 7px rgba(12,74,52,.14);transition:all .6s cubic-bezier(.2,.7,.2,1)}
+.dot.away{left:83%;top:15%;background:var(--red);box-shadow:0 0 0 7px rgba(158,43,30,.14)}
+.radar small{position:absolute;left:12px;bottom:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--ink2);z-index:2}
+
+/* verdict */
+.result{margin-top:36px;border-top:3px double var(--ink2);padding:26px 0 6px;position:relative}
+.result .stamp{position:absolute;right:0;top:22px;font-family:var(--mono);font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;border:1.5px solid var(--hair);color:var(--ink2);padding:8px 12px;transform:rotate(3deg);transition:all .3s}
+.result .stamp::after{content:"Awaiting verdict"}
+.result.ok .stamp::after{content:"Authorised"}
+.result.blocked .stamp::after{content:"Blocked"}
+.result.ok .stamp{border-color:var(--emerald);color:var(--emerald);transform:rotate(-2deg)}
+.result.blocked .stamp{border-color:var(--red);color:var(--red);transform:rotate(-4deg)}
+.result h2{font-size:clamp(34px,4.4vw,58px);max-width:14em}
+.result.ok h2{color:var(--emerald)}
+.result.blocked h2{color:var(--red)}
+.log{font-family:var(--mono);font-size:12.5px;line-height:1.85;color:var(--ink2);
+  white-space:pre-wrap;word-break:break-word;border-left:2px solid var(--brass);padding:4px 0 4px 16px;margin-top:20px}
+
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,3.5vw,52px);
+  border-top:1px solid var(--hair2);margin-top:44px;padding-top:30px}
+.how article{border-top:2px solid var(--ink);padding-top:16px}
+.how .num{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--brass)}
+.how h2{font-size:26px}
+footer{border-top:3px double var(--ink2);margin-top:44px;padding:22px 0 10px;
+  font-family:var(--serif);font-size:15.5px;line-height:1.65;color:var(--ink2);columns:2;column-gap:48px}
+footer strong{color:var(--ink)}
+@media(max-width:960px){
+  .hero,.grid,.layers,.how{grid-template-columns:1fr}
+  .hero-side{border-left:0;padding-left:0}
+  .col-transfer{border-right:0;border-bottom:1px solid var(--hair2);padding-right:0}
+  .col-main{padding-left:0}
+  footer{columns:1}
+  .mast{flex-wrap:wrap}
+  .result .stamp{position:static;display:inline-block;margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div>
+
+<div class="mast rise">
+  <div class="brand">Entangle<em>Pay</em> · Private Banking, Reimagined</div>
+  <span class="badge" id="backendBadge">E91 · QISKIT BACKEND OR BROWSER SIMULATION</span>
+  <div class="count">GenHacks closes<br><strong id="countdown">27 Dec · 3:30 AM IST</strong></div>
+</div>
+
+<header class="hero">
+  <div class="rise d1">
     <div class="eyebrow">GenHacks · AI, Cybersecurity &amp; Dev Tools</div>
-    <h1>EntanglePay<br><span>Presence Shield</span></h1>
-    <p class="sub">A stolen password should not be enough to move money from anywhere. This prototype authorises a high-value transfer only when a fresh E91 key is clean <strong>and</strong> the device is inside the customer’s trusted place.</p>
+    <h1>Money moves<br>only when<br><span class="it">you</span> <span class="amp">&amp;</span> <span class="it">physics</span><br>agree.</h1>
+    <p class="sub">A stolen password should not be enough to move money from anywhere. EntanglePay authorises a high-value transfer only when a fresh <strong>E91 quantum key is clean</strong> and the device is inside the customer’s <strong>trusted place</strong>.</p>
   </div>
-  <div class="count">
-    <span class="badge" id="backendBadge">E91 · QISKIT BACKEND OR BROWSER SIMULATION</span><br>
-    Submission closes<br><strong id="countdown">27 Dec · 3:30 AM IST</strong>
+  <div class="hero-side rise d2">
+    <svg class="pairviz" viewBox="0 0 360 190" role="img" aria-label="Two entangled particles, customer and bank">
+      <line class="link" x1="78" y1="95" x2="282" y2="95" stroke="#a87c2a" stroke-width="1.5" stroke-dasharray="3 6"/>
+      <circle cx="78" cy="95" r="46" fill="none" stroke="#c9bfa4"/>
+      <circle cx="282" cy="95" r="46" fill="none" stroke="#c9bfa4"/>
+      <g class="orb"><circle cx="78" cy="95" r="17" fill="#0c4a34"/></g>
+      <g class="orb2"><circle cx="282" cy="95" r="17" fill="#f4efe4" stroke="#141712" stroke-width="2"/></g>
+      <text x="78" y="168" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="2" fill="#3d4238">CUSTOMER</text>
+      <text x="282" y="168" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="2" fill="#3d4238">BANK</text>
+      <text x="180" y="82" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#a87c2a">one key, two locks</text>
+    </svg>
+    <div class="rule-num"><b>The rule</b>Clean key <em>and</em> trusted place. Either one fails, nothing moves.</div>
+    <div class="rule-num"><b>The proof</b>QBER above 11% means someone listened. The key is thrown away before a rupee moves.</div>
   </div>
 </header>
 
 <main class="grid">
-  <section class="card" aria-labelledby="transfer-title">
-    <div class="kicker">Mock bank account</div>
+  <section class="col-transfer rise d2" aria-labelledby="transfer-title">
+    <div class="kicker">Mock bank account · •••• 2048</div>
     <h2 id="transfer-title">High-value transfer</h2>
     <div class="balance">₹4,82,650</div>
-    <div class="muted">Available balance · Account •••• 2048</div>
+    <div class="muted">Available balance</div>
 
     <label for="payee">Payee</label>
     <input id="payee" value="Asha Raman" autocomplete="off">
     <label for="amount">Amount in rupees</label>
     <input id="amount" type="number" min="1" step="1" value="150000">
-    <label for="radius">Trusted-place radius: <span id="radiusLabel">500 m</span></label>
+    <label for="radius">Trusted-place radius · <span id="radiusLabel">500 m</span></label>
     <input id="radius" type="range" min="100" max="2000" step="100" value="500">
 
     <label>Demo scenario</label>
     <div class="scenarios" role="group" aria-label="Demo scenario">
-      <button type="button" data-scenario="trusted" class="active">Trusted place</button>
+      <button type="button" data-scenario="trusted" class="active">Trusted</button>
       <button type="button" data-scenario="away">Wrong place</button>
       <button type="button" data-scenario="eve">Eavesdropper</button>
     </div>
     <button type="button" class="ghost" id="useLocation">Use my real location as trusted place</button>
     <p class="muted" id="locationNote">Demo location is simulated in Bengaluru so judges can test it without sharing GPS.</p>
-    <label style="display:flex;gap:9px;align-items:flex-start;text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:14px;color:var(--muted)"><input type="checkbox" id="useHardware" style="width:auto;margin-top:3px"> Use IBM Quantum hardware if the backend has a token configured (free-tier queue can take minutes; noise may push QBER over 11%)</label>
+    <label class="hw"><input type="checkbox" id="useHardware"> Use IBM Quantum hardware if the backend has a token configured (free-tier queue can take minutes; noise may push QBER over 11%)</label>
     <button type="button" class="authorize" id="authorize">Run both layers &amp; authorise</button>
   </section>
 
-  <div>
+  <div class="col-main rise d3">
     <div class="layers">
-      <section class="card" aria-labelledby="layer1-title">
-        <div class="kicker">Layer 1 · Quantum key</div>
-        <h2 id="layer1-title">E91 key exchange</h2>
-        <p class="muted">Real Bell-pair circuits run on the Qiskit backend (Aer simulator, or IBM Quantum hardware if configured) when it is reachable; otherwise the browser simulation runs. Bases are reconciled, matching results are sifted, and a sample is sacrificed to estimate QBER. Above 11%, the key is rejected.</p>
-        <p class="muted">Backend that ran: <strong id="backendLabel" style="color:var(--green2)">not run yet</strong></p>
+      <section class="layer" aria-labelledby="layer1-title">
+        <div class="no">i.</div>
+        <div class="kicker">Layer one · Quantum key</div>
+        <h2 id="layer1-title">The E91 exchange</h2>
+        <p class="muted">Real Bell-pair circuits run on the Qiskit backend — Aer simulator, or IBM Quantum hardware if configured — when reachable; otherwise the browser simulation runs. Bases are reconciled, matching results sifted, a sample sacrificed to estimate QBER.</p>
+        <p class="muted">Backend that ran: <strong id="backendLabel">not run yet</strong></p>
         <div class="pairs" id="pairs" aria-hidden="true"></div>
         <div class="stats">
           <div class="stat"><span>Pairs</span><b id="pairCount">4096</b></div>
@@ -129,12 +232,13 @@ footer{color:var(--muted);line-height:1.6;padding:22px 4px 34px;font-size:14px}
           <div class="stat"><span>QBER</span><b id="qber">—</b></div>
         </div>
         <div class="meter" id="qberMeter"><i></i></div>
-        <p class="muted">Key fingerprint: <span id="fingerprint" style="font-family:var(--mono)">not generated yet</span></p>
+        <p class="muted" style="margin-top:26px">Key fingerprint<br><span class="fp" id="fingerprint">not generated yet</span></p>
       </section>
 
-      <section class="card" aria-labelledby="layer2-title">
-        <div class="kicker">Layer 2 · Presence</div>
-        <h2 id="layer2-title">Trusted-place check</h2>
+      <section class="layer" aria-labelledby="layer2-title">
+        <div class="no">ii.</div>
+        <div class="kicker">Layer two · Presence</div>
+        <h2 id="layer2-title">The trusted place</h2>
         <p class="muted">The transfer must start inside the place the customer registered. A correct key from the wrong place is still blocked.</p>
         <div class="radar"><div class="dot" id="presenceDot"></div><small>TRUSTED PLACE · GEOFENCE</small></div>
         <div class="stats">
@@ -147,8 +251,9 @@ footer{color:var(--muted);line-height:1.6;padding:22px 4px 34px;font-size:14px}
     </div>
 
     <section class="result" id="result" aria-live="polite">
+      <span class="stamp" aria-hidden="true"></span>
       <div class="kicker">Authorisation decision</div>
-      <h2 id="resultTitle">Ready to test</h2>
+      <h2 id="resultTitle">Ready to test.</h2>
       <p class="muted" id="resultText">Choose a scenario, then run both layers. Try all three: trusted place, wrong place and eavesdropper.</p>
       <div class="log" id="auditLog">audit: waiting for first authorisation attempt</div>
     </section>
@@ -156,13 +261,13 @@ footer{color:var(--muted);line-height:1.6;padding:22px 4px 34px;font-size:14px}
 </main>
 
 <section class="how">
-  <article class="card"><div class="num">01 · ENTANGLE</div><h2>Fresh key, every transfer</h2><p class="muted">The simulation models singlet pairs measured by the customer device and bank. Matching bases produce the sifted key after the bank flips its anti-correlated result.</p></article>
-  <article class="card"><div class="num">02 · DETECT</div><h2>Eavesdropping leaves errors</h2><p class="muted">An intercept-and-resend attacker disturbs the correlations. The sacrificed sample exposes a high QBER, so the key is discarded before any money moves.</p></article>
-  <article class="card"><div class="num">03 · BE THERE</div><h2>Presence is the second lock</h2><p class="muted">Even with a clean key, the device must be inside the registered trusted place. This targets session theft and remote account takeover.</p></article>
+  <article><div class="num">01 · ENTANGLE</div><h2>A fresh key, every transfer</h2><p class="muted">Singlet pairs are measured by the customer device and the bank. Matching bases produce the sifted key after the bank flips its anti-correlated result.</p></article>
+  <article><div class="num">02 · DETECT</div><h2>Eavesdropping leaves errors</h2><p class="muted">An intercept-and-resend attacker disturbs the correlations. The sacrificed sample exposes a high QBER, so the key is discarded before any money moves.</p></article>
+  <article><div class="num">03 · BE THERE</div><h2>Presence is the second lock</h2><p class="muted">Even with a clean key, the device must be inside the registered trusted place. This targets session theft and remote account takeover.</p></article>
 </section>
 
 <footer>
-<strong>Honest limit:</strong> even on IBM Quantum hardware, both qubits sit on the same chip, and on the simulator both are simulated. This demonstrates E91-style key generation and geofenced authorisation; it is not entanglement distributed between a customer and a bank, and not production quantum-secure banking. Real deployment would need quantum communication hardware or post-quantum cryptography, registered devices, bank risk controls, audits and regulatory approval.
+<strong>Honest limit.</strong> Even on IBM Quantum hardware, both qubits sit on the same chip, and on the simulator both are simulated. This demonstrates E91-style key generation and geofenced authorisation; it is not entanglement distributed between a customer and a bank, and not production quantum-secure banking. Real deployment would need quantum communication hardware or post-quantum cryptography, registered devices, bank risk controls, audits and regulatory approval.
 </footer>
 </div>
 
