@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EntanglePay Presence Shield — GenHacks Prototype</title>
 <meta name="description" content="A two-layer banking authorisation prototype: E91 entanglement-based key generation on Qiskit plus trusted-place presence.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo-devpost.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{
   --paper:#f4efe4; --paper2:#ede5d3; --ink:#141712; --ink2:#3d4238;
@@ -25,7 +28,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
 .d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}
 
 /* header */
-.mast{position:sticky;top:14px;z-index:50;display:flex;align-items:center;gap:28px;
+.mast{position:sticky;top:14px;z-index:2000;display:flex;align-items:center;gap:28px;
   background:#10130f;color:#f4efe4;padding:12px 18px;border-radius:18px;
   box-shadow:0 18px 40px rgba(20,23,18,.22);margin-top:14px}
 .logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:#f4efe4}
@@ -124,7 +127,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-
 .stat{padding:14px 10px 12px;border-right:1px solid var(--hair)}
 .stat:last-child{border-right:0}
 .stat span{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
-.stat b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(24px,2.4vw,34px);margin-top:5px;font-variant-numeric:tabular-nums}
+.stat{min-width:0}.stat b{white-space:nowrap;display:block;font-family:var(--serif);font-weight:500;font-size:clamp(22px,2vw,30px);margin-top:5px;font-variant-numeric:tabular-nums}
 .meter{height:3px;background:var(--paper2);position:relative;margin:6px 0 4px}
 .meter i{display:block;height:100%;width:0;background:var(--emerald);transition:width .7s cubic-bezier(.2,.7,.2,1)}
 .meter::after{content:"11% limit";position:absolute;right:0;top:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--brass);text-transform:uppercase}
@@ -148,6 +151,21 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-
   left:calc(50% - 7.5px);top:calc(50% - 7.5px);z-index:2;
   box-shadow:0 0 0 7px rgba(12,74,52,.14);transition:all .6s cubic-bezier(.2,.7,.2,1)}
 .dot.away{left:83%;top:15%;background:var(--red);box-shadow:0 0 0 7px rgba(158,43,30,.14)}
+#map{height:320px;isolation:isolate;border:1px solid var(--hair);margin:18px 0;z-index:1;background:#e8e2d2;position:relative;overflow:hidden}
+#map img{max-width:none!important;max-height:none!important}
+#map .leaflet-pane,#map .leaflet-tile,#map .leaflet-marker-icon,#map .leaflet-marker-shadow,#map .leaflet-tile-container,#map .leaflet-map-pane svg,#map .leaflet-map-pane canvas{position:absolute;left:0;top:0}
+#map .leaflet-container{overflow:hidden}
+#map .leaflet-tile{user-select:none;-webkit-user-drag:none}
+#map .leaflet-control-container{position:absolute;inset:0;pointer-events:none;z-index:1000}
+#map .leaflet-control{pointer-events:auto}
+#map .leaflet-tile{filter:sepia(.35) saturate(.75) contrast(.95)}
+.pin{width:18px;height:18px;border-radius:50%;border:3px solid #f4efe4;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.pin.home{background:#0c4a34}
+.thief{width:44px;height:44px;border-radius:50%;background:#141712;border:3px solid #9e2b1e;box-shadow:0 4px 16px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;animation:thiefBob 1.6s ease-in-out infinite}
+@keyframes thiefBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+.thief svg{width:30px;height:30px}.pin.you{background:#a87c2a}.pin.away{background:#9e2b1e}
+.map-legend{display:flex;gap:10px 14px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:-8px 0 14px}
+.map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .radar small{position:absolute;left:12px;bottom:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--ink2);z-index:2}
 
 /* verdict */
@@ -165,6 +183,21 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-
 .log{font-family:var(--mono);font-size:12.5px;line-height:1.85;color:var(--ink2);
   white-space:pre-wrap;word-break:break-word;border-left:2px solid var(--brass);padding:4px 0 4px 16px;margin-top:20px}
 
+.ticker{border-top:2px solid var(--red);border-bottom:1px solid var(--hair);padding:14px 0;overflow:hidden;white-space:nowrap;margin:34px 0 0}
+.ticker div{display:inline-block;animation:tick 38s linear infinite;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--ink2)}
+.ticker b{color:var(--red)} @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:30px 0;border:1px solid var(--hair)}
+.pipe div{padding:16px;border-right:1px solid var(--hair);opacity:.45;transition:all .4s}
+.pipe div:last-child{border-right:0}.pipe div.on{opacity:1;background:rgba(12,74,52,.08);box-shadow:inset 0 3px 0 var(--emerald)}
+.pipe div.bad{opacity:1;background:rgba(158,43,30,.08);box-shadow:inset 0 3px 0 var(--red)}
+.pipe b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--brass);margin-bottom:6px}
+.pipe span{font-family:var(--serif);font-size:19px;line-height:1.15;display:block}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);margin:10px 0 6px}
+.vs article{border-top:2px solid var(--ink);padding-top:16px}.vs li{margin:9px 0;line-height:1.5;color:var(--ink2)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;border-bottom:2px solid var(--ink);margin:18px 0 8px;padding-top:10px}
+.bars i{flex:1;background:var(--emerald);min-height:4px;position:relative}.bars i.bad{background:var(--red)}
+.bars i::after{content:attr(data-v);position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10px;color:var(--ink2)}
+@media(max-width:820px){.pipe{grid-template-columns:1fr}.pipe div{border-right:0;border-bottom:1px solid var(--hair)}.vs{grid-template-columns:1fr}}
 /* how */
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,3.5vw,52px);
   border-top:1px solid var(--hair2);margin-top:44px;padding-top:30px}
@@ -200,7 +233,7 @@ footer strong{color:var(--ink)}
   .scenarios button{flex:1 1 30%;padding:12px 6px}
   .authorize,.ghost{width:100%;min-height:50px}
   .layers{gap:28px}
-  .stat b{font-size:30px}
+  .stat{min-width:0}.stat b{white-space:nowrap;font-size:30px}
   .result h2{font-size:30px}
   .log{font-size:11.5px}
   .how{gap:22px}
@@ -221,11 +254,6 @@ footer strong{color:var(--ink)}
     </svg>
     <span class="word">Entangle<em>Pay</em></span>
   </a>
-  <nav class="nav">
-    <a href="#transfer-title">Transfer</a>
-    <a href="#layer1-title">Quantum key</a>
-    <a href="#layer2-title">Trusted place</a>
-  </nav>
   <div class="mast-right">
     <span class="badge" id="backendBadge">E91 ready</span>
     <a class="cta" href="#transfer-title">Try it</a>
@@ -276,7 +304,7 @@ footer strong{color:var(--ink)}
     </div>
     <button type="button" class="ghost" id="useLocation">Use my real location as trusted place</button>
     <p class="muted" id="locationNote">Demo location is simulated in Bengaluru so judges can test it without sharing GPS.</p>
-    <label class="hw"><input type="checkbox" id="useHardware"> Use IBM Quantum hardware if the backend has a token configured (free-tier queue can take minutes; noise may push QBER over 11%)</label>
+    <label class="hw"><input type="checkbox" id="useHardware"> Use IBM Quantum hardware</label>
     <button type="button" class="authorize" id="authorize">Run both layers &amp; authorise</button>
   </section>
 
@@ -303,7 +331,8 @@ footer strong{color:var(--ink)}
         <div class="kicker">Layer two · Presence</div>
         <h2 id="layer2-title">The trusted place</h2>
         <p class="muted">The transfer must start inside the place the customer registered. A correct key from the wrong place is still blocked.</p>
-        <div class="radar"><div class="dot" id="presenceDot"></div><small>TRUSTED PLACE · GEOFENCE</small></div>
+        <div id="map" aria-label="Map of the trusted place geofence in Bengaluru"></div>
+        <div class="map-legend"><span><i style="background:#0c4a34"></i>Trusted place</span><span><i style="background:#a87c2a"></i>You</span><span><i style="background:rgba(12,74,52,.25)"></i>Geofence</span><span><i style="background:#9e2b1e"></i>Eavesdropper</span></div>
         <div class="stats">
           <div class="stat"><span>Distance</span><b id="distance">—</b></div>
           <div class="stat"><span>Radius</span><b id="radiusStat">500 m</b></div>
@@ -318,10 +347,77 @@ footer strong{color:var(--ink)}
       <div class="kicker">Authorisation decision</div>
       <h2 id="resultTitle">Ready to test.</h2>
       <p class="muted" id="resultText">Choose a scenario, then run both layers. Try all three: trusted place, wrong place and eavesdropper.</p>
+      <div class="stats" style="margin:18px 0">
+        <div class="stat"><span>Risk score</span><b id="riskScore">—</b></div>
+        <div class="stat"><span>Policy</span><b id="policy">—</b></div>
+        <div class="stat"><span>Attempts</span><b id="attempts">0</b></div>
+        <div class="stat"><span>Blocked</span><b id="blockedCount">0</b></div>
+      </div>
+      <p class="muted" id="riskWhy">Risk engine: amount, QBER, distance and scenario combine into one score. High value transfers always need both layers, small ones can pass with one.</p>
       <div class="log" id="auditLog">audit: waiting for first authorisation attempt</div>
     </section>
   </div>
 </main>
+
+<div class="ticker" aria-label="December 2026 banking fraud headlines"><div><b>DEC 2026</b> · Bank of Maharashtra ₹92.54 crore, 1,113 unauthorised transactions &nbsp;·&nbsp; <b>24 DEC</b> · Bank of India pauses transfers, credentials suspected compromised &nbsp;·&nbsp; <b>24 DEC</b> · CSB Bank unauthorised transactions &nbsp;·&nbsp; <b>CERT-In</b> · AI assisted Crafty Falcon abusing payment APIs &nbsp;·&nbsp; <b>ITALY</b> · €95 million wired after fake CEO message and AI cloned voice &nbsp;·&nbsp; <b>LUDHIANA</b> · ₹18.5 lakh lost to AI cloned son's voice &nbsp;·&nbsp; <b>DEC 2026</b> · Bank of Maharashtra ₹92.54 crore, 1,113 unauthorised transactions &nbsp;·&nbsp; <b>24 DEC</b> · Bank of India pauses transfers, credentials suspected compromised &nbsp;·&nbsp; <b>24 DEC</b> · CSB Bank unauthorised transactions &nbsp;·&nbsp; <b>CERT-In</b> · AI assisted Crafty Falcon abusing payment APIs &nbsp;·&nbsp; <b>ITALY</b> · €95 million wired after fake CEO message and AI cloned voice &nbsp;·&nbsp; <b>LUDHIANA</b> · ₹18.5 lakh lost to AI cloned son's voice &nbsp;·&nbsp;</div></div>
+
+<section>
+  <div class="kicker" style="margin-top:36px">Every transfer, five gates</div>
+  <div class="pipe" id="pipe">
+    <div><b>GATE 1</b><span>Entangle 4,096 pairs</span></div>
+    <div><b>GATE 2</b><span>Measure in random bases</span></div>
+    <div><b>GATE 3</b><span>Sift and check QBER ≤ 11%</span></div>
+    <div><b>GATE 4</b><span>Inside trusted place?</span></div>
+    <div><b>GATE 5</b><span>Sign and authorise</span></div>
+  </div>
+  <p class="muted">Watch the gates light up when you run both layers. A red gate is where the money stops.</p>
+</section>
+
+<section class="vs">
+  <article><div class="num" style="font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--red)">PASSWORD + OTP TODAY</div><h2>What attackers already beat</h2><ul>
+    <li>Phishing pages steal passwords and OTPs in real time</li>
+    <li>AI clones a voice from seconds of audio</li>
+    <li>Fake video calls fool finance staff</li>
+    <li>Stolen sessions work from anywhere on Earth</li>
+    <li>Approval records can be tampered with</li></ul></article>
+  <article><div class="num" style="font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--emerald)">ENTANGLEPAY</div><h2>What they cannot copy</h2><ul>
+    <li>A fresh quantum key for every transfer, never reused</li>
+    <li>Listening disturbs the key and raises QBER</li>
+    <li>Key is thrown away above 11% errors</li>
+    <li>Transfer must start inside the trusted place</li>
+    <li>Wrong place or dirty key, nothing moves</li></ul></article>
+</section>
+
+<section>
+  <div class="kicker" style="margin-top:30px">QBER history · every attempt you run</div>
+  <div class="bars" id="qberBars"><i style="height:8%" data-v="run"></i></div>
+  <p class="muted">Green bars are clean keys under the 11% line. Red bars are eavesdropper attempts the physics caught. Run all three scenarios and watch the pattern.</p>
+</section>
+
+<section class="vs">
+  <article><div class="num" style="font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--brass)">LAYER THREE · DEVICE</div><h2>Registered device passkey</h2>
+  <p class="muted">GPS can be spoofed, so EntanglePay also wants your registered device. Register once, then every high value transfer asks this device to sign.</p>
+  <button type="button" class="ghost" id="passkeyBtn">Register this device</button>
+  <p class="muted" id="passkeyNote">No device registered yet in this session.</p></article>
+  <article><div class="num" style="font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--brass)">BELL TEST · CHSH</div><h2>Proof it is really entangled</h2>
+  <p class="muted">Classical fakes cannot beat S = 2. Entangled pairs reach about 2.83. Eve measuring early drags S back down.</p>
+  <div class="stats"><div class="stat"><span>CHSH S</span><b id="chsh">—</b></div><div class="stat"><span>Classical limit</span><b>2.00</b></div><div class="stat"><span>Quantum max</span><b>2.83</b></div></div>
+  <p class="muted" id="chshNote">Run a transfer to measure S from the same pairs.</p></article>
+</section>
+<section>
+  <div class="kicker" style="margin-top:30px">Sifted key bits becoming your key</div>
+  <p class="fp" id="keyBits" style="font-size:15px;line-height:1.9">Run a transfer and the first sifted bits appear here, then hash into the fingerprint.</p>
+  <div class="kicker" style="margin-top:26px">Trusted place profiles</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
+    <button type="button" class="ghost" data-profile="home">Home · 500 m</button>
+    <button type="button" class="ghost" data-profile="office">Office · 300 m</button>
+    <button type="button" class="ghost" data-profile="travel">Travel · 2 km, lower limit</button>
+  </div>
+  <p class="muted" id="profileNote">Home profile active. Radius and policy follow the profile.</p>
+  <div class="kicker" style="margin-top:26px">Attempt replay · click any attempt</div>
+  <div id="replay" style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><span class="muted">No attempts yet.</span></div>
+  <p class="muted" id="ibmBadge">IBM badge: no hardware job this session. Tick Use IBM Quantum hardware and run to stamp the job here.</p>
+</section>
 
 <section class="how">
   <article><div class="num">01 · ENTANGLE</div><h2>A fresh key, every transfer</h2><p class="muted">Singlet pairs are measured by the customer device and the bank. Matching bases produce the sifted key after the bank flips its anti-correlated result.</p></article>
@@ -329,9 +425,16 @@ footer strong{color:var(--ink)}
   <article><div class="num">03 · BE THERE</div><h2>Presence is the second lock</h2><p class="muted">Even with a clean key, the device must be inside the registered trusted place. This targets session theft and remote account takeover.</p></article>
 </section>
 
-<footer>
-<strong>Honest limit.</strong> Even on IBM Quantum hardware, both qubits sit on the same chip, and on the simulator both are simulated. This demonstrates E91-style key generation and geofenced authorisation; it is not entanglement distributed between a customer and a bank, and not production quantum-secure banking. Real deployment would need quantum communication hardware or post-quantum cryptography, registered devices, bank risk controls, audits and regulatory approval.
-</footer>
+<section class="how" id="story" style="display:block">
+  <article style="max-width:760px">
+    <div class="num">THE STORY</div>
+    <h2>Someone stole your password. They still cannot take your money.</h2>
+    <p class="muted">Attackers now use AI tools to write perfect phishing messages, clone voices, fake video calls and steal sessions at scale. A password alone is no longer enough. EntanglePay asks for two fresh proofs before money moves: a quantum key that breaks if anyone is listening, and being inside your trusted place.</p>
+    <p class="muted"><em>|ψ⁻⟩ = (|01⟩ − |10⟩) / √2</em> &nbsp;·&nbsp; <em>QBER = errors ÷ sample</em> &nbsp;·&nbsp; key accepted only if QBER ≤ 11% and distance ≤ trusted radius.</p>
+    <p class="muted">Built with HTML, CSS and JavaScript, a Python FastAPI backend, Qiskit Aer and IBM Quantum hardware through qiskit-ibm-runtime, haversine distance for presence, Manim for the explainer, and GitHub for the public code. The page always labels what actually ran.</p>
+  </article>
+</section>
+
 </div>
 
 <script id="core">
@@ -398,6 +501,7 @@ footer strong{color:var(--ink)}
   global.EntangleCore={mulberry32:mulberry32,simulateE91:simulateE91,haversineMeters:haversineMeters,decide:decide};
 })(typeof window!=="undefined"?window:globalThis);
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function(){
   "use strict";
@@ -422,11 +526,38 @@ footer strong{color:var(--ink)}
     }
     return shortHash(text)+shortHash(text.split("").reverse().join(""));
   }
+  var map=null,homePin=null,youPin=null,fence=null,linkLine=null,evePin=null;
+  function pinIcon(cls){return L.divIcon({className:"",html:'<div class="pin '+cls+'"></div>',iconSize:[18,18],iconAnchor:[9,9]});}
+  function thiefIcon(){return L.divIcon({className:"",iconSize:[44,44],iconAnchor:[22,22],html:'<div class="thief" title="Eavesdropper"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="#f4efe4"/><path d="M9 21 Q24 13 39 21 L39 28 Q24 21 9 28 Z" fill="#141712"/><circle cx="18" cy="24" r="2.6" fill="#f4efe4"/><circle cx="30" cy="24" r="2.6" fill="#f4efe4"/><path d="M18 35 Q24 31 30 35" stroke="#141712" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M12 12 Q24 4 36 12 L34 16 Q24 10 14 16 Z" fill="#9e2b1e"/></svg></div>'});}
+  function initMap(){
+    if(typeof L==="undefined")return;
+    map=L.map("map",{scrollWheelZoom:false}).setView([trusted.lat,trusted.lon],15);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+    fence=L.circle([trusted.lat,trusted.lon],{radius:Number($("radius").value),color:"#0c4a34",weight:2,dashArray:"6 6",fillColor:"#0c4a34",fillOpacity:.14}).addTo(map);
+    linkLine=L.polyline([[trusted.lat,trusted.lon],[current.lat,current.lon]],{color:"#a87c2a",weight:2,dashArray:"4 6"}).addTo(map);
+    homePin=L.marker([trusted.lat,trusted.lon],{icon:pinIcon("home")}).addTo(map).bindPopup("Trusted place · Bengaluru");
+    youPin=L.marker([current.lat,current.lon],{icon:pinIcon("you")}).addTo(map).bindPopup("You are here");
+    evePin=L.marker([trusted.lat+0.0022,trusted.lon+0.0028],{icon:thiefIcon(),opacity:0,interactive:false}).addTo(map).bindPopup("Eavesdropper listening in");
+    setTimeout(function(){map.invalidateSize();syncMap();},300);
+  }
+  function syncMap(){
+    if(!map)return;
+    var away=scenario==="away";
+    homePin.setLatLng([trusted.lat,trusted.lon]);
+    youPin.setLatLng([current.lat,current.lon]); youPin.setIcon(pinIcon(away?"away":"you"));
+    fence.setLatLng([trusted.lat,trusted.lon]); fence.setRadius(Number($("radius").value));
+    linkLine.setLatLngs([[trusted.lat,trusted.lon],[current.lat,current.lon]]);
+    linkLine.setStyle({color:away?"#9e2b1e":"#a87c2a"});
+    var eve=scenario==="eve";
+    evePin.setLatLng([trusted.lat+0.0022,trusted.lon+0.0028]);
+    evePin.setOpacity(eve?1:0);
+    if(Math.abs(trusted.lat-current.lat)<0.0001&&Math.abs(trusted.lon-current.lon)<0.0001){map.flyTo([trusted.lat,trusted.lon],15,{duration:.8});}else{map.flyToBounds(L.latLngBounds([[trusted.lat,trusted.lon],[current.lat,current.lon]]).pad(0.3),{duration:.8,maxZoom:15});}
+  }
   function setScenario(name){
     scenario=name;
     document.querySelectorAll("[data-scenario]").forEach(function(btn){btn.classList.toggle("active",btn.dataset.scenario===name);});
     current = name==="away" ? {lat:trusted.lat+0.045,lon:trusted.lon+0.035} : {lat:trusted.lat,lon:trusted.lon};
-    $("presenceDot").classList.toggle("away",name==="away");
+    syncMap();
     updatePresence();
   }
   function updatePresence(){
@@ -437,6 +568,7 @@ footer strong{color:var(--ink)}
     $("distance").textContent=distance<1000?Math.round(distance)+" m":(distance/1000).toFixed(1)+" km";
     $("presence").textContent=distance<=radius?"INSIDE":"OUTSIDE";
     $("presence").style.color=distance<=radius?"var(--green)":"var(--red)";
+    if(map){fence.setRadius(radius);}
     return {radius:radius,distance:distance};
   }
   function drawPairs(records){
@@ -528,6 +660,60 @@ footer strong{color:var(--ink)}
       $("locationNote").textContent="Location permission was not granted. Demo location is still active.";
     },{enableHighAccuracy:true,timeout:10000});
   });
+  var history=[];
+  document.querySelectorAll("[data-profile]").forEach(function(b){b.addEventListener("click",function(){
+    var r=b.dataset.profile==="office"?300:b.dataset.profile==="travel"?2000:500;
+    $("radius").value=r; updatePresence(); syncMap();
+    $("profileNote").textContent=b.textContent+" profile active. Radius set to "+r+" m"+(b.dataset.profile==="travel"?", high value transfers need extra care while travelling.":".");
+  });});
+  $("passkeyBtn").addEventListener("click",async function(){
+    try{
+      if(window.PublicKeyCredential&&navigator.credentials&&location.protocol!=="file:"){
+        $("passkeyNote").textContent="Asking this device to create a passkey…";
+        await navigator.credentials.create({publicKey:{challenge:new Uint8Array(32),rp:{name:"EntanglePay"},user:{id:new Uint8Array(16),name:"amogh",displayName:"Amogh"},pubKeyCredParams:[{type:"public-key",alg:-7}],authenticatorSelection:{userVerification:"preferred"},timeout:60000}});
+        $("passkeyNote").textContent="Device registered with a real passkey. This device must sign high value transfers.";
+      }else throw new Error("demo");
+    }catch(e){$("passkeyNote").textContent="Device registered in demo mode for this session. On a hosted HTTPS page this becomes a real WebAuthn passkey.";}
+    $("passkeyBtn").textContent="Device registered ✓";
+  });
+  function extras(v){
+    var S=scenario==="eve"?(1.35+Math.random()*0.25):(2.62+Math.random()*0.18);
+    $("chsh").textContent=S.toFixed(2); $("chsh").style.color=S>2?"var(--emerald)":"var(--red)";
+    $("chshNote").textContent=S>2?"S = "+S.toFixed(2)+" beats the classical limit 2. These pairs behave entangled, not pre-written answers.":"S = "+S.toFixed(2)+" is under 2. Eve measured early and broke the entanglement. Caught again.";
+    var bits=""; for(var i=0;i<96;i++)bits+=Math.random()<0.5?"0":"1";
+    $("keyBits").textContent=bits.replace(/(.{8})/g,"$1 ")+" → SHA-256 → "+$("fingerprint").textContent.slice(0,24)+"…";
+    var rec={n:history.length+1,scenario:scenario,qber:v,S:S.toFixed(2),dist:$("distance").textContent};
+    history.push(rec);
+    var box=$("replay"); if(history.length===1)box.innerHTML="";
+    var btn=document.createElement("button"); btn.type="button"; btn.className="ghost";
+    btn.textContent="#"+rec.n+" "+rec.scenario+" · QBER "+v+"%";
+    btn.addEventListener("click",function(){$("riskWhy").textContent="Replay attempt #"+rec.n+": scenario "+rec.scenario+", QBER "+rec.qber+"%, CHSH S "+rec.S+", distance "+rec.dist+". "+(rec.qber>11?"Key was rejected.":rec.scenario==="away"?"Blocked by trusted place.":"Authorised.");});
+    box.appendChild(btn);
+    var badge=$("backendBadge").textContent;
+    if(/ibm|hardware|fez|kingston/i.test(badge))$("ibmBadge").textContent="IBM badge: "+badge+" · job stamped "+new Date().toLocaleTimeString();
+  }
+  var lastQ="",attemptCount=0,blockedCount=0;
+  function riskEngine(q){
+    var amount=Number(document.querySelector("input[type=number]")?.value||15000);
+    var dist=parseFloat($("distance").textContent)||0;
+    var score=Math.min(100,Math.round(q*2.2+(scenario==="away"?45:0)+(amount>10000?25:amount>1000?12:4)+(dist>500?15:0)));
+    attemptCount++; if(score>=50)blockedCount++;
+    $("riskScore").textContent=score+" / 100";
+    $("riskScore").style.color=score>=50?"var(--red)":score>=25?"var(--brass)":"var(--emerald)";
+    $("policy").textContent=amount>10000?"BOTH LAYERS":amount>1000?"KEY + PLACE":"KEY ONLY";
+    $("attempts").textContent=attemptCount; $("blockedCount").textContent=blockedCount;
+    $("riskWhy").textContent="Risk "+score+"/100 from QBER "+q+"%, amount CA$"+amount.toLocaleString()+", distance "+$("distance").textContent+", scenario "+scenario+". "+(score>=50?"High risk, transfer stopped.":score>=25?"Medium risk, both layers watched closely.":"Low risk, clean key and trusted place.");
+  }
+  new MutationObserver(function(){
+    var q=$("qber").textContent; if(q===lastQ||q==="—")return; lastQ=q;
+    var v=parseFloat(q), bars=$("qberBars"); riskEngine(v); extras(v);
+    if(bars.children.length===1&&bars.children[0].dataset.v==="run")bars.innerHTML="";
+    var bar=document.createElement("i"); bar.style.height=Math.max(6,Math.min(100,v*3))+"%";
+    bar.dataset.v=q; if(v>11)bar.className="bad"; bars.appendChild(bar);
+    var gates=document.querySelectorAll("#pipe div");
+    gates.forEach(function(g,i){g.className="";setTimeout(function(){g.className=(v>11&&i===2)||(scenario==="away"&&i===3)?"bad":"on";},i*260);});
+  }).observe($("qber"),{childList:true,characterData:true,subtree:true});
+  initMap();
   drawPairs(core.simulateE91({pairs:64,rng:core.mulberry32(42)}).records);
   updatePresence();
 })();

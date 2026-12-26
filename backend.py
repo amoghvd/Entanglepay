@@ -123,11 +123,14 @@ def _run_ibm(groups: dict[tuple, int]):
     circuits = [e91_circuit(a, b, e) for (a, b, e) in groups.keys()]
     isa = transpile(circuits, backend=backend, optimization_level=1)
     sampler = SamplerV2(mode=backend)
-    pubs = [(qc, None, shots) for qc, shots in zip(isa, groups.values())]
+    # IBM requires every pub in one job to use the same shot count, so
+    # pad each group up to the largest and truncate back afterwards.
+    shots_each = max(groups.values())
+    pubs = [(qc, None, shots_each) for qc in isa]
     job = sampler.run(pubs)
     result = job.result(timeout=180)
-    outcomes = {combo: res.data.c.get_bitstrings()
-                for combo, res in zip(groups.keys(), result)}
+    outcomes = {combo: res.data.c.get_bitstrings()[:shots]
+                for (combo, shots), res in zip(groups.items(), result)}
     return outcomes, backend.name
 
 
@@ -151,8 +154,8 @@ def run_e91(pairs: int = 1024, eavesdropper: bool = False,
             backend_label = "IBM Quantum hardware"
             backend_name = hw_name
         except Exception as exc:  # queue, auth, dynamic-circuit limits...
-            note = (f"IBM hardware unavailable ({type(exc).__name__}); "
-                    "fell back to Qiskit Aer simulator.")
+            note = (f"IBM hardware unavailable ({type(exc).__name__}: "
+                    f"{str(exc)[:180]}); fell back to Qiskit Aer simulator.")
             outcomes = None
     if outcomes is None:
         outcomes = _run_aer(groups, seed)
